@@ -1,0 +1,28 @@
+name: docs
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify planning documentation
+        shell: bash
+        run: |
+          set -eu
+          for f in README.md LICENSE SECURITY.md AGENTS.md 'docs/CHANGELOGS.md' 'docs/IMPLEMENTED FEATURES.md' 'docs/PLANNED FEATURES.md' docs/ROADMAP.md docs/COMPETITIVE-OBJECTIVES.md docs/INTEGRATIONS.md; do
+            test -s "$f"
+            if [ "$f" != LICENSE ]; then
+              grep -q 'Internal document revision:' "$f"
+              grep -q 'Last edited:' "$f"
+              iconv -f UTF-8 -t UTF-8 "$f" >/dev/null
+            fi
+          done
+          git diff --check HEAD
